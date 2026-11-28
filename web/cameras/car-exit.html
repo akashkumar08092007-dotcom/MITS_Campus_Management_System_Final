@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#172b4d"><title>Car exit scanner · MITS Campus</title>
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body data-mode="CAR" data-action="exit" data-station="car-exit">
+  <main class="main" style="max-width:820px;margin:24px auto;padding:18px">
+    <a href="/">← Back to Campus Dashboard</a>
+    <section class="panel" style="margin-top:16px">
+      <p class="eyebrow">MITS CAMPUS · GATE STATION · CAR</p>
+      <h1>Car exit scanner</h1><p class="muted">Scan the same registered identity QR used at entry. The matching active car session will close and its slot will be released.</p>
+      <video id="video" autoplay muted playsinline style="width:100%;min-height:220px;max-height:440px;object-fit:cover;background:#172b4d;border-radius:14px;margin:16px 0"></video>
+      <div class="actions"><button id="startCamera" class="primary" type="button">Start camera</button><button id="stopCamera" class="secondary" type="button" disabled>Stop camera</button></div>
+      <label style="margin-top:16px">Scan identity QR / paste identity token<input id="qrToken" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste secure QR token here"></label>
+      <button id="submitQr" class="primary" type="button">Record car exit</button>
+      <p id="status" class="notice" role="status" aria-live="polite">Sign in on this device using a Gate Operator account, then start the camera.</p>
+      <pre id="result" class="result" aria-live="polite"></pre>
+    </section>
+    
+    <p class="muted" style="font-size:12px;margin-top:14px">Use only on the authorized campus network. Never share QR tokens, login tokens or public links containing credentials. Camera access requires HTTPS or localhost.</p>
+  </main>
+  
+  <script src="/assets/camera.js"></script>
+</body>
+</html>

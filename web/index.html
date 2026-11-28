@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#172b4d">
+  <title>MITS Campus | Control Center</title>
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+  <div id="login" class="login-wrap">
+    <form id="loginForm" class="login-card">
+      <div class="brand-mark">M</div>
+      <p class="eyebrow">MITS GWALIOR</p>
+      <h1>Campus Control Center</h1>
+      <p class="muted">Sign in with your assigned campus account.</p>
+      <label>Username<input id="username" autocomplete="username" required></label>
+      <label>Password<input id="password" type="password" autocomplete="current-password" required></label>
+      <button class="primary" type="submit">Sign in</button>
+      <p id="loginError" class="error" role="alert"></p>
+      <small>The first administrator password is shown once in the server terminal.</small>
+    </form>
+  </div>
+
+  <div id="app" class="shell hidden">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark">M</span>
+        <div><b>MITS Campus</b><small>Management suite</small></div>
+      </div>
+      <nav>
+        <a class="active" href="#overview">Overview</a>
+        <a href="#parking">Live parking map</a>
+        <a href="#people" id="peopleNav">People directory</a>
+        <a href="#visitor" id="visitorNav">Visitor registration</a>
+        <a href="#accounts" id="accountsNav">Gate accounts</a>
+        <a href="#cameras">Camera stations</a>
+        <a href="#operations">Operations</a>
+      </nav>
+      <div class="side-bottom"><span id="roleLabel">Signed in</span><button id="logout" class="ghost">Sign out</button></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div><p class="eyebrow">CAMPUS OPERATIONS</p><h1>Good day, <span id="userLabel">Administrator</span></h1></div>
+        <div class="live-pill"><i></i> Live updates enabled</div>
+      </header>
+
+      <section id="overview">
+        <div class="section-head"><div><h2>Campus overview</h2><p class="muted">Live snapshot of recorded gate activity.</p></div><span class="subtle">MITS · Gwalior</span></div>
+        <div class="stats">
+          <article class="stat"><span>People inside</span><strong id="peopleInside">—</strong><small>Unique identities</small></article>
+          <article class="stat"><span>Students</span><strong id="students">—</strong><small>Currently inside</small></article>
+          <article class="stat"><span>Staff</span><strong id="staff">—</strong><small>Currently inside</small></article>
+          <article class="stat"><span>Visitors</span><strong id="visitors">—</strong><small>Currently inside</small></article>
+        </div>
+        <div class="stats compact">
+          <article class="stat"><span>Parking capacity</span><strong id="slotsTotal">55</strong><small>Configured spaces</small></article>
+          <article class="stat"><span>Occupied</span><strong id="slotsOccupied">—</strong><small>Cars + two-wheelers</small></article>
+          <article class="stat"><span>Available</span><strong id="slotsAvailable">—</strong><small>Ready to allocate</small></article>
+          <article class="stat"><span>Active pedestrians</span><strong id="pedestrianActive">—</strong><small>Walking sessions</small></article>
+        </div>
+        <div class="panel branch-panel">
+          <div class="section-head"><div><h2>Student presence by branch</h2><p class="muted">Distinct students with an active, recorded campus session.</p></div></div>
+          <div id="branchCounts" class="branch-counts"><span class="muted">No active student records.</span></div>
+        </div>
+      </section>
+
+      <section id="parking" class="panel">
+        <div class="section-head"><div><h2>Live parking map</h2><p class="muted">Green: available · Red: occupied · A: cars · B–J: two-wheelers</p></div><button id="refresh" class="secondary">Refresh data</button></div>
+        <div class="legend"><span><i class="available"></i> Available</span><span><i class="occupied"></i> Occupied</span></div>
+        <div id="parkingMap" class="parking-map"></div>
+        <p id="slotDetail" class="muted slot-detail">Select a slot to view its current status.</p>
+      </section>
+
+      <section id="people" class="panel">
+        <div class="section-head"><div><h2>People directory</h2><p class="muted">Super Admin and Admin access.</p></div><button id="loadPeople" class="secondary">Load records</button></div>
+        <form id="personCreateForm" class="form-grid">
+          <label>Person type<select name="type" required><option value="STUDENT">Student</option><option value="STAFF">Staff</option></select></label>
+          <label>Full name<input name="name" maxlength="120" required></label>
+          <label>Roll / employee ID<input name="external_id" maxlength="80" placeholder="Optional but recommended"></label>
+          <label>Mobile number<input name="mobile" inputmode="tel" placeholder="10-digit Indian mobile"></label>
+          <label>Programme<input name="program" maxlength="100" placeholder="B.Tech"></label>
+          <label>Branch<input name="branch" maxlength="100" placeholder="Mathematics & Computing"></label>
+          <label>Semester<input name="semester" maxlength="20" placeholder="1"></label>
+          <button class="primary" type="submit">Create person & issue QR token</button>
+        </form>
+        <pre id="personResult" class="result" aria-live="polite"></pre>
+        <div id="personQr" class="qr-output"></div>
+        <div class="table-wrap"><table><thead><tr><th>Name</th><th>Category</th><th>ID</th><th>Branch</th><th>Mobile</th><th>Status</th></tr></thead><tbody id="peopleRows"><tr><td colspan="6" class="muted">Load records to view the directory.</td></tr></tbody></table></div>
+      </section>
+
+      <section id="visitor" class="panel">
+        <div class="section-head"><div><h2>Visitor registration</h2><p class="muted">Create a visitor record and issue a QR identity in the shared people database.</p></div></div>
+        <form id="visitorForm" class="form-grid">
+          <label>Full name<input name="name" maxlength="120" required></label>
+          <label>Mobile number<input name="mobile" required inputmode="tel" placeholder="10-digit Indian mobile"></label>
+          <label>Purpose of visit<input name="purpose" maxlength="240" required></label>
+          <label>Person / department to meet<input name="meet_person" maxlength="120" required></label>
+          <label>Visitor category (optional)<input name="visitor_category" maxlength="60"></label>
+          <label>Vehicle number (optional)<input name="vehicle_number" placeholder="MP07AB1234"></label>
+          <label>Vehicle type (only when number is entered)<select name="vehicle_category"><option value="">No vehicle</option><option value="CAR">Car</option><option value="BIKE">Two-wheeler</option></select></label>
+          <button class="primary" type="submit">Register visitor & issue QR token</button>
+        </form>
+        <pre id="visitorResult" class="result" aria-live="polite"></pre>
+        <div id="visitorQr" class="qr-output"></div>
+      </section>
+
+      <section id="accounts" class="panel">
+        <div class="section-head"><div><h2>Gate accounts</h2><p class="muted">Create separate gate logins; do not use the Super Admin account on camera phones.</p></div><button id="loadUsers" class="secondary">Refresh users</button></div>
+        <form id="userCreateForm" class="form-grid">
+          <label>Username<input name="username" minlength="3" maxlength="40" required></label>
+          <label>Temporary password<input name="password" type="password" minlength="12" required autocomplete="new-password"></label>
+          <label>Role<select name="role"><option value="GATE_OPERATOR">Gate Operator</option><option value="ADMIN">Admin</option><option value="VIEWER">Viewer</option></select></label>
+          <button class="primary" type="submit">Create account</button>
+        </form>
+        <pre id="userResult" class="result" aria-live="polite"></pre>
+        <div class="table-wrap"><table><thead><tr><th>Username</th><th>Role</th><th>Active</th></tr></thead><tbody id="userRows"><tr><td colspan="3" class="muted">Refresh to view accounts.</td></tr></tbody></table></div>
+      </section>
+
+      <section id="cameras" class="panel">
+        <div class="section-head"><div><h2>Camera stations</h2><p class="muted">Open the required station on the Android phone, tablet or other camera device.</p></div></div>
+        <div id="cameraLinks" class="camera-grid"></div>
+        <p class="notice">Sign in on each camera device using a Gate Operator account. Camera access requires HTTPS or localhost. Chrome QR decoding uses the browser BarcodeDetector feature; manual token entry remains available as fallback. Official MITS ID tokens must be enrolled in this application before they can be verified.</p>
+      </section>
+
+      <section id="operations" class="panel">
+        <h2>Operational notes</h2>
+        <div class="notice"><b>Emergency headcount limitation:</b> counts represent successfully recorded gate events. People who bypass scanning may be missing from the count.</div>
+        <div class="notice">Vehicle entry uses server-side Tesseract OCR and Indian registration-format validation, with up to three capture attempts. OCR acceptance is not proof of vehicle authorization; gate operators must verify the result.</div>
+        <div class="notice">SMS jobs are queued after successful vehicle entry. The tablet gateway can claim and send them only when an administrator explicitly enables automatic dispatch on the server.</div>
+      </section>
+      <footer>MITS Campus Management & Smart Parking · Development build · Protect real student records</footer>
+    </main>
+  </div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="/assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+build/
+data/*.db
+data/*.db-shm
+data/*.db-wal
+backups/
+certs/*.key
+certs/*.crt
+.env
+.DS_Store
+*.log
+.gradle/
+.idea/
+*.apk
+*.aab
